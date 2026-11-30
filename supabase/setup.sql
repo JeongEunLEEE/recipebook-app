@@ -132,3 +132,11 @@ create policy "read my photos"   on storage.objects for select to authenticated 
 create policy "upload my photos" on storage.objects for insert to authenticated with check (bucket_id = 'photos' and (storage.foldername(name))[1] = public.my_book()::text);
 create policy "update my photos" on storage.objects for update to authenticated using (bucket_id = 'photos' and (storage.foldername(name))[1] = public.my_book()::text);
 create policy "delete my photos" on storage.objects for delete to authenticated using (bucket_id = 'photos' and (storage.foldername(name))[1] = public.my_book()::text);
+
+-- ---------- API 접근 권한 (프로젝트 생성 시 "Grant API access" 체크 여부와 상관없이 동작하도록) ----------
+-- 실제 접근 범위는 위의 RLS 정책이 제한해요. 로그인한 사용자(authenticated)만 허용하고 비로그인(anon)은 막아요.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.books, public.profiles, public.docs to authenticated;
+revoke all on public.books, public.profiles, public.docs from anon;
+grant execute on function public.my_book(), public.create_book(text, text), public.join_book(text, text),
+  public.reset_invite_code(), public.jsonb_deep_merge(jsonb, jsonb), public.merge_doc(text, text, jsonb) to authenticated;
